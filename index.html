@@ -456,7 +456,8 @@ var JOKER_LOGIC = (function () {
     if (ctxState === 'running') return 'ok';
     if (ctxState === 'suspended') return (resumeAttempts || 0) >= 3 ? 'recreate' : 'resume';
     if (ctxState === 'closed') return 'recreate';
-    return 'ok';
+    if (ctxState === 'interrupted') return (resumeAttempts || 0) >= 2 ? 'recreate' : 'resume';
+    return 'resume';
   }
 
   // ---- Laughing Man-laughter reactions ----
@@ -677,9 +678,10 @@ var JOKER_LOGIC = (function () {
   // Returns the target index, or -1 when no living target exists.
   function pickFrenzyTarget(selfIdx, npcs) {
     var bestSane = -1, bestSaneD = Infinity, bestAny = -1, bestAnyD = Infinity;
+    if (!npcs || !npcs[selfIdx]) return -1; // stale id/index after removal/respawn
     var sx = npcs[selfIdx].x, sz = npcs[selfIdx].z;
     for (var i = 0; i < npcs.length; i++) {
-      if (i === selfIdx || !npcs[i].alive) continue;
+      if (i === selfIdx || !npcs[i] || !npcs[i].alive) continue;
       var dx = npcs[i].x - sx, dz = npcs[i].z - sz;
       var d = dx * dx + dz * dz;
       if (d < bestAnyD) { bestAnyD = d; bestAny = i; }
@@ -907,9 +909,18 @@ var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 var rand = function (a, b) { return a + Math.random() * (b - a); };
 var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
 
+window.__LC_ERRORS = [];
 window.addEventListener('error', function (e) {
-  var el = $('err-overlay');
-  if (el) { el.style.display = 'block'; el.textContent = 'Error: ' + (e.message || e.error); }
+  var msg = String((e && (e.message || e.error)) || 'unknown error');
+  window.__LC_ERRORS.push({ message: msg, at: Date.now() });
+  if (window.__LC_ERRORS.length > 20) window.__LC_ERRORS.shift();
+  if (window.console && console.error) console.error('[LAUGHING CITY]', msg);
+  // Production: never show raw engine errors to the player. Probes still see
+  // pageerror/console and window.__LC_ERRORS, so bugs are not masked in QA.
+  if (/[?&]debug=1(?:&|$)/.test(window.location.search)) {
+    var el = $('err-overlay');
+    if (el) { el.style.display = 'block'; el.textContent = 'Error: ' + msg; }
+  }
 });
 
 /* ================= i18n (Chinese default, live toggle) ================= */
@@ -1123,7 +1134,7 @@ var Save = {
 var LaughAudio = {
   ctx: null, realClips: false, anyClipDecoded: false,
   clipCache: {}, clipFailed: {},
-  laughBus: null, laughComp: null, npcGains: {}, lastNpcAttack: null,
+  laughBus: null, laughComp: null, npcGains: {}, npcGainOrder: [], npcLaughVoices: 0, lastNpcAttack: null,
   // --- iOS audio unlock + diagnostics ---
   // BUG (real-phone, 2026-12-11): gassed NPCs were SILENT on iPhone. WebAudio
   // needs its context created/resumed INSIDE a user gesture on iOS Safari;
@@ -1154,24 +1165,30 @@ var LaughAudio = {
     return this.ctx ? this.ctx.state : 'none';
   },
   recoverAudio: function () {
-    var wasAmbience = this.ambiencePlaying;
-    var state = this.unlock();
     var self = this;
-    setTimeout(function () {
-      // resume() did not take (interrupted/closed): recreate + rebuild graph
-      if (!self.ctx || self.ctx.state !== 'running') {
-        try { if (self.ctx && self.ctx.close) self.ctx.close(); } catch (e) {}
-        self.ctx = null; self.laughBus = null; self.laughComp = null;
-        self.npcGains = {}; self.clipCache = {}; self.clipFailed = {};
-        self.ambiencePlaying = false; self.ambienceNodes = null;
-        self.chainsawPlaying = false;
-        self.ensure();
-        self.ensureBus();
-      }
-      if (wasAmbience && Settings.data.sound && !self.ambiencePlaying)
-        self.startAmbience();
-      self.lastRecoverAt = Date.now();
-    }, 350);
+    var state = this.unlock();
+    [80, 350, 900, 1800].forEach(function (delay, attempt) {
+      setTimeout(function () {
+        if (document.hidden) return;
+        if (!self.ctx || self.ctx.state !== 'running') {
+          if (attempt >= 1) { // resume did not take: recreate graph (iOS interrupted)
+            try { if (self.ctx && self.ctx.close) self.ctx.close(); } catch (e) {}
+            self.ctx = null; self.laughBus = null; self.laughComp = null;
+            self.npcGains = {}; self.npcGainOrder = []; self.clipCache = {}; self.clipFailed = {};
+            self.noiseBuf = null; self.stepBuf = null;
+            self.ambiencePlaying = false; self.ambienceNodes = null;
+            self.chainsawPlaying = false; self.chainsawSrc = null; self.chainsawGainNode = null;
+          }
+          self.resumeAttempts = 0; self.unlock();
+        }
+        if (self.ctx && self.ctx.state === 'running') {
+          self.resumeAttempts = 0; self.ensureBus();
+          if (Settings.data.sound && !self.ambiencePlaying) self.startAmbience();
+          if (self.chainsawWant && !self.chainsawPlaying) self.startChainsawLoop();
+          self.lastRecoverAt = Date.now();
+        }
+      }, delay);
+    });
     return state;
   },
   installUnlockListeners: function () {
@@ -1190,6 +1207,8 @@ var LaughAudio = {
     });
     window.addEventListener('focus', function () { self.recoverAudio(); });
     window.addEventListener('pageshow', function () { self.recoverAudio(); });
+    window.addEventListener('orientationchange', function () { self.recoverAudio(); });
+    document.addEventListener('resume', function () { self.recoverAudio(); });
   },
   // Diagnostic snapshot for the probe / phone test.
   getState: function () {
@@ -1230,7 +1249,11 @@ var LaughAudio = {
     if (!this.npcGains[npcId]) {
       var g = ctx.createGain(); g.gain.value = 1;
       g.connect(this.ensureBus() || ctx.destination);
-      this.npcGains[npcId] = g;
+      this.npcGains[npcId] = g; this.npcGainOrder.push(npcId);
+      while (this.npcGainOrder.length > 24) { // respawn ids must not leak nodes
+        var oldId = this.npcGainOrder.shift(), oldGain = this.npcGains[oldId];
+        if (oldGain) { try { oldGain.disconnect(); } catch (e) {} delete this.npcGains[oldId]; }
+      }
     }
     return this.npcGains[npcId];
   },
@@ -1355,6 +1378,12 @@ var LaughAudio = {
     var vol = clamp(0.5 * (1 - dist / 55), 0.04, 0.5);
     if (opts.volMul) vol = Math.min(1.0, vol * opts.volMul);
     if (vol <= 0.04) return;
+    // Crowd cap: nearest voices win; distant extra laughs are skipped rather
+    // than stacking dozens of decoders/sources at Laughter Index 100.
+    if (this.npcLaughVoices >= 6 && dist > 4) return;
+    this.npcLaughVoices++;
+    var selfCap = this;
+    setTimeout(function () { selfCap.npcLaughVoices = Math.max(0, selfCap.npcLaughVoices - 1); }, 2600);
     // Per-NPC assigned clip (opts.clipKey) when given — variety by construction.
     var clipKey = (opts && opts.clipKey) || JOKER_LOGIC.pickNpcLaughClip();
     var file = JOKER_LOGIC.npcClipFile(clipKey, sex);
@@ -1914,8 +1943,8 @@ var Scene3D = {
   init: function () {
     var canvas = $('game-canvas');
     this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.resize();
     this.renderer.shadowMap.enabled = false; // perf: no shadow maps on iPhone 13
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x05060a);
@@ -1943,11 +1972,36 @@ var Scene3D = {
     this.applyQuality();
 
     var self = this;
-    window.addEventListener('resize', function () {
-      self.camera.aspect = window.innerWidth / window.innerHeight;
-      self.camera.updateProjectionMatrix();
-      self.renderer.setSize(window.innerWidth, window.innerHeight);
+    var onResize = function () { self.resize(); };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', function () {
+      onResize(); setTimeout(onResize, 80); setTimeout(onResize, 350); setTimeout(onResize, 900);
     });
+    window.addEventListener('pageshow', function () { onResize(); setTimeout(onResize, 350); });
+    window.addEventListener('focus', onResize);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { onResize(); setTimeout(onResize, 80); setTimeout(onResize, 350); }
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', onResize);
+      window.visualViewport.addEventListener('scroll', onResize);
+    }
+    this.resize();
+  },
+  resize: function () {
+    if (!this.renderer || !this.camera) return null;
+    var vv = window.visualViewport;
+    var w = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 1);
+    var h = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 1);
+    w = Math.max(1, w); h = Math.max(1, h);
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(Settings.data.quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(w, h, false);
+    var canvas = this.renderer.domElement;
+    canvas.style.width = '100%'; canvas.style.height = '100%';
+    this.lastResize = { w: w, h: h, bufferW: canvas.width, bufferH: canvas.height,
+      clientW: canvas.clientWidth, clientH: canvas.clientHeight, aspect: this.camera.aspect, at: Date.now() };
+    return this.lastResize;
   },
   applyQuality: function () {
     if (!this.renderer) return;
@@ -3462,6 +3516,11 @@ var RagdollFX = {
         p.px = p.x; p.py = p.y; p.pz = p.z;
         p.x += vx; p.y += vy - 12 * dt * dt; p.z += vz;
       }
+      if (body.age > 1.0 && j.pelvis.y > 0.45) { // never balance upright dead
+        var topple = (body.age > 2.5 ? 0.035 : 0.018);
+        j.chest.py += topple; j.head.py += topple * 1.4;
+        j.chest.px -= topple * 0.6; j.head.px -= topple;
+      }
       for (var iter = 0; iter < 3; iter++) {
         for (var ci = 0; ci < body.cons.length; ci++) {
           var c = body.cons[ci];
@@ -3481,12 +3540,20 @@ var RagdollFX = {
       }
       this._pose(body);
       var avgSpeed = speedSum / keys.length;
-      if (body.age > 0.8 && avgSpeed < 0.12) {
+      var grounded = j.pelvis.y < 0.42 && j.chest.y < 0.55 && j.head.y < 0.62;
+      if (body.age > 0.8 && grounded && avgSpeed < 0.12) {
         body.sleepT += dt;
-        if (body.sleepT > 0.5) { body.sleeping = true; this._pose(body); }
+        if (body.sleepT > 0.5) { body.sleeping = true; this._pose(body); this._ground(body); }
       } else body.sleepT = 0;
-      if (body.age > 8) body.sleeping = true; // hard settle, never jitter forever
+      if (body.age > 8) { body.sleeping = true; this._ground(body); } // hard settle on ground
     }
+  },
+  _ground: function (body) {
+    var g = body.ref.group; g.updateMatrixWorld(true);
+    var box = new THREE.Box3().setFromObject(g);
+    if (isFinite(box.min.y) && box.min.y > 0.015) g.position.y -= (box.min.y - 0.015);
+    else if (isFinite(box.min.y) && box.min.y < -0.03) g.position.y -= (box.min.y + 0.01);
+    body.groundMinY = box.min.y;
   },
   _pose: function (body) {
     var ref = body.ref, j = body.j, g = ref.group;
@@ -4065,7 +4132,9 @@ var Game = {
       if (tgt) this.damageTarget(tgt.target, JOKER_LOGIC.damageForHitPart(def.damage, tgt.hitPart), def.id === 3 ? 'heavy' : 'light', { weapon: def.id, headshot: tgt.hitPart === 'head', hitPart: tgt.hitPart, hitPoint: tgt.hitPoint });
       // BULLET PENETRATION (16:06): round continues through first body,
       // wounds whoever stands behind at 40% damage.
-      if (tgt && coneHits[1] && coneHits[1].dist > tgt.dist + 0.3) {
+      if (tgt && coneHits[1] && coneHits[1].rayT > tgt.rayT + 0.8 &&
+          Math.hypot(coneHits[1].hitPoint.x - tgt.hitPoint.x,
+                     coneHits[1].hitPoint.z - tgt.hitPoint.z) < 0.28) {
         var behind = coneHits[1];
         this.damageTarget(behind.target,
           Math.round(JOKER_LOGIC.damageForHitPart(def.damage, behind.hitPart) * 0.4),
@@ -4134,7 +4203,11 @@ var Game = {
           if (d2 > bd) continue;
           var d = Math.sqrt(d2) || 0.001;
           var dot = (dx / d) * dirX + (dz / d) * dirZ;
-          if (dot < cosHalf) continue;
+          // Point-blank body fills the view: widen the arc by body radius so
+          // a person directly in front cannot fall outside a fixed angle.
+          var closeCos = Math.cos(Math.acos(Math.max(-1, Math.min(1, cosHalf))) +
+            Math.asin(Math.min(0.85, 0.45 / Math.max(d, 0.45))));
+          if (dot < Math.min(cosHalf, closeCos)) continue;
           bd = d2; best = { kind: kind, ref: ref, dist: d };
         }
       }
@@ -4188,34 +4261,46 @@ var Game = {
           { x: p.x + ux * 0.11, y: p.y + 0.12, z: p.z + uz * 0.11, part: 'legR' },
           { x: p.x - ux * 0.11, y: p.y + 0.12, z: p.z - uz * 0.11, part: 'legL' }
         ];
-        var bestDot = -2, bestD = Infinity, bestPart = 'body', bestPt = null;
+        var bestDot = -2, bestD = Infinity, bestPart = 'body', bestPt = null, bestScore = Infinity;
         for (var k = 0; k < pts.length; k++) {
           var q = pts[k];
           if (gone[q.part]) continue; // a shot-off limb cannot be hit again
           var eye = this.player.pos;
           var dx = q.x - eye.x, dy = q.y - eye.y, dz = q.z - eye.z;
           var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-          if (d > range || d < 0.001) continue;
+          if (d > range + 0.4 || d < 0.001) continue;
           var dot = (dx * dir.x + dy * dir.y + dz * dir.z) / d;
-          if (dot > bestDot) { bestDot = dot; bestD = d; bestPart = q.part; bestPt = q; }
+          var rayT0 = d * dot;
+          if (rayT0 < -0.25 || rayT0 > range) continue;
+          var perp = Math.sqrt(Math.max(0, d * d - rayT0 * rayT0));
+          var radius = q.part === 'head' ? 0.24 : q.part === 'body' ? 0.36 : 0.21;
+          // Fixed-angle-only tests miss point-blank bodies (sample points are
+          // many degrees apart at 1.2 m). Accept ray-vs-body-radius, with the
+          // weapon cone widening the radius with distance.
+          var allowed = radius + Math.tan(halfAngleRad) * Math.max(0, rayT0);
+          if (perp > allowed) continue;
+          var score = perp / allowed;
+          if (score < bestScore) {
+            bestScore = score; bestDot = dot; bestD = d; bestPart = q.part; bestPt = q;
+          }
         }
-        if (bestDot < cosHalf) continue;
+        if (!bestPt) continue;
         // EXACT hit point (17:09 misalignment fix): project the body sample
         // point onto the actual shot ray — the wound sits where the
         // crosshair/ray crosses the body, not at the nearest sample point.
-        var rayT = bestD * bestDot;
+        var rayT = Math.max(0.05, bestD * bestDot);
         var eye2 = this.player.pos;
         var exactPt = bestPt ? {
           x: eye2.x + dir.x * rayT,
           y: eye2.y + dir.y * rayT,
           z: eye2.z + dir.z * rayT } : null;
-        out.push({ target: { kind: kind, ref: ref }, dist: bestD, hitPart: bestPart,
+        out.push({ target: { kind: kind, ref: ref }, dist: bestD, rayT: rayT, hitPart: bestPart,
           hitPoint: exactPt });
       }
     }.bind(this);
     consider(this.npcs, 'npc');
     consider(this.police, 'police');
-    out.sort(function (a, b) { return a.dist - b.dist; });
+    out.sort(function (a, b) { return (a.rayT - b.rayT) || (a.dist - b.dist); }); // nearest occluder first
     return out;
   },
   // Apply weapon damage to one target. Audio ALWAYS goes through
@@ -4421,6 +4506,7 @@ var Game = {
       ref.fallT = 1.6;
       ref.group.rotation.x = -1.35;
       ref.group.position.y = 0.25;
+      this.groundBody(ref);
       return;
     }
     ref.fallT = 0;
@@ -4436,6 +4522,18 @@ var Game = {
     ref.fallVel = { x: mx / ml * force, z: mz / ml * force };
     ref.rollPhase = rand(0, Math.PI * 2);
     ref.rollAmp = rand(0.25, 0.5) * (Math.random() < 0.5 ? -1 : 1);
+  },
+  groundBody: function (ref) {
+    if (!ref || !ref.group) return null;
+    ref.group.updateMatrixWorld(true);
+    var box = new THREE.Box3().setFromObject(ref.group);
+    if (!isFinite(box.min.y)) return null;
+    if (box.min.y > 0.015) ref.group.position.y -= (box.min.y - 0.015);
+    else if (box.min.y < -0.03) ref.group.position.y -= (box.min.y + 0.01);
+    ref.group.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(ref.group);
+    ref.groundMinY = box.min.y;
+    return box.min.y;
   },
   updateFalls: function (dt) {
     var lists = [this.npcs, this.police];
@@ -4474,10 +4572,11 @@ var Game = {
           if (ref.legL.visible) ref.legL.rotation.x = ref.splay.legL * e + flop(3.0);
           if (ref.legR.visible) ref.legR.rotation.x = ref.splay.legR * e + flop(4.2);
         }
-        if (ref.fallT >= 1.6) { // settled final pose
+        if (ref.fallT >= 1.6) { // settled final pose, resting on ground
           ref.group.rotation.x = -1.35;
           ref.group.rotation.z = ref.splay ? ref.splay.z : 0;
           ref.group.position.y = 0.25;
+          this.groundBody(ref);
         }
       }
     }
@@ -4504,6 +4603,7 @@ var Game = {
         if (ref.armL.visible) { ref.armL.rotation.x = -2.9 + shake; ref.armL.rotation.z = 0.35; }
         if (ref.armR.visible) { ref.armR.rotation.x = -2.9 - shake; ref.armR.rotation.z = -0.35; }
       }
+      this.groundBody(ref); // knees rest on ground, not floating/sunk
       return;
     }
     if (ref.crawling && ref.alive) {
@@ -4516,6 +4616,7 @@ var Game = {
       if (ref.armR.visible) ref.armR.rotation.x = -1.6 - drag * 0.7;
       if (ref.legL.visible) ref.legL.rotation.x = drag * 0.4;
       if (ref.legR.visible) ref.legR.rotation.x = -drag * 0.4;
+      this.groundBody(ref); // prone body rests on ground
       return;
     }
     if (ref.knockedT > 0 && ref.alive && !ref.crawling) {
@@ -4523,6 +4624,7 @@ var Game = {
       ref.knockedT -= dt;
       ref.group.rotation.x = -1.25;
       ref.group.position.y = 0.28;
+      this.groundBody(ref); // knocked-down/knockout body rests on ground
       return;
     }
     if (ref.flinchT > 0) {
@@ -4533,6 +4635,7 @@ var Game = {
       ref.group.rotation.z = amp * 0.4 * (ref.flinchSide || 1); // twist to the hit side
     } else if (ref.alive) {
       ref.group.rotation.x = 0;
+      ref.group.position.y = 0; // recovered: no leftover downed height
       // wounded: stagger sway + clutch the wound with the free arm
       var wounded = (ref.soak || 0) > 0.25 || ref.hp < 50;
       ref.group.rotation.z = wounded
@@ -4592,9 +4695,7 @@ var Game = {
         // (capped above), laughing/frenzy gas states (reacting, drift/
         // attack handled by their AI), crawling (slow by design).
         var gs = w.gas && w.gas.state;
-        var shouldMove = !(w.knockedOutT > 0) && !(w.knockedT > 0) &&
-          !w.crawling && gs !== 'laughing' && gs !== 'frenzy' &&
-          gs !== 'aftermath';
+        var shouldMove = !(w.knockedOutT > 0) && !(w.knockedT > 0) && !w.crawling;
         if (!shouldMove) { w.stuckT = 0; continue; }
         if (!w.watchPos) { w.watchPos = { x: w.group.position.x, z: w.group.position.z }; w.stuckT = 0; }
         w.stuckT = (w.stuckT || 0) + dt;
@@ -4612,6 +4713,9 @@ var Game = {
               w.stuckStrikes = 0;
             } else {
               w.waypoint = { x: rand(-9, 9), z: rand(-60, 60) };
+              w.wanderTarget = { x: clamp(w.group.position.x + rand(-6, 6), -10, 10),
+                z: clamp(w.group.position.z + rand(-12, 12), -62, 62) };
+              w._frenzyVictim = null; w._frenzyRetargetAt = 0; w.stuck = 0;
               w.group.position.x = clamp(w.group.position.x + rand(-1.5, 1.5), -11, 11);
               w.group.position.z = clamp(w.group.position.z + rand(-1.5, 1.5), -66, 66);
               w.fleeUntil = 0; w.confrontUntil = 0;
@@ -4990,7 +5094,7 @@ var Game = {
                 if (ft.ref.hp <= 0) {
                   ft.ref.alive = false; ft.ref.hp = 0;
                   ft.ref.group.rotation.x = -1.35;
-                  ft.ref.group.position.y = 0.25;
+                  ft.ref.group.position.y = 0.25; this.groundBody(ft.ref);
                   NPC.setFace(ft.ref, 'panicked');
                 }
               }
@@ -5539,6 +5643,27 @@ var Game = {
       if (st.gas >= 99) this.gasEmptyNotified = false;
     }
     GasSystem.update(dt, 0.35); // gentle wind +x drifts the cloud
+    if (spraying) { // point-blank jet passes through the body at separation range
+      var sprayDir = new THREE.Vector3(); Scene3D.camera.getWorldDirection(sprayDir);
+      var doseClose = function (list, isCop) {
+        for (var ci = 0; ci < list.length; ci++) {
+          var cr = list[ci]; if (!cr.alive || cr.gone) continue;
+          var cdx = cr.group.position.x - this.player.pos.x;
+          var cdz = cr.group.position.z - this.player.pos.z;
+          var cd = Math.hypot(cdx, cdz);
+          if (cd > 2.4 || cd < 0.001) continue;
+          var facing = (cdx / cd) * sprayDir.x + (cdz / cd) * sprayDir.z;
+          if (facing < 0.45) continue;
+          var cBefore = cr.gas.state;
+          JOKER_LOGIC.gasStep(cr.gas, dt, dt * 2.4);
+          if (cr.gas.state !== cBefore) {
+            if (isCop) this.onPoliceGasStateChange(cr, cBefore, cr.gas.state);
+            else this.onGasStateChange(cr, cBefore, cr.gas.state);
+          }
+        }
+      }.bind(this);
+      doseClose(this.npcs, false); doseClose(this.police, true);
+    }
     // exposure: NPCs standing in the cloud VOLUME accumulate dose over time
     // (dose rate = density * 4.5/s; trace density below 0.015 does not count.
     // 2026-12-11 15:33: was 2.2/s + 0.04 cutoff — reaction felt too slow.)
@@ -5624,7 +5749,7 @@ var Game = {
         // gassed NPC never reads as frozen (Mr. Lysander: a whole stuck crowd
         // standing still mid-street). The laugh itself is unchanged.
         speed = 0.25;
-        if (!npc.wanderTarget || Math.random() < dt * 0.2) npc.wanderTarget = { x: gp.x + rand(-3, 3), z: gp.z + rand(-3, 3) };
+        if (!npc.wanderTarget || Math.hypot(npc.wanderTarget.x-gp.x,npc.wanderTarget.z-gp.z)<0.4 || Math.random() < dt * 0.2) npc.wanderTarget = { x: clamp(gp.x + rand(-3, 3),-10,10), z: clamp(gp.z + (Math.random()<0.5?-1:1)*rand(1.5,4),-62,62) };
         targetX = npc.wanderTarget.x; targetZ = npc.wanderTarget.z;
         npc.laughTimer -= dt;
         if (JOKER_LOGIC.shouldNpcLaugh(npc.gas.state, distToPlayer, npc.laughTimer) && !far) {
@@ -5694,7 +5819,7 @@ var Game = {
               }
             } else { // nobody left alive to attack: wander erratically
               speed = 2.0;
-              if (!npc.wanderTarget || Math.random() < dt * 0.3) npc.wanderTarget = { x: gp.x + rand(-8, 8), z: gp.z + rand(-8, 8) };
+              if (!npc.wanderTarget || Math.hypot(npc.wanderTarget.x-gp.x,npc.wanderTarget.z-gp.z)<0.5 || Math.random() < dt * 0.3) npc.wanderTarget = { x: clamp(gp.x + rand(-8, 8),-10,10), z: clamp(gp.z + (Math.random()<0.5?-1:1)*rand(3,9),-62,62) };
               targetX = npc.wanderTarget.x; targetZ = npc.wanderTarget.z;
             }
           }
@@ -5711,7 +5836,7 @@ var Game = {
         }
         else { // erratic wander
           speed = 2.0;
-          if (!npc.wanderTarget || Math.random() < dt * 0.3) npc.wanderTarget = { x: gp.x + rand(-8, 8), z: gp.z + rand(-8, 8) };
+          if (!npc.wanderTarget || Math.hypot(npc.wanderTarget.x-gp.x,npc.wanderTarget.z-gp.z)<0.5 || Math.random() < dt * 0.3) npc.wanderTarget = { x: clamp(gp.x + rand(-8, 8),-10,10), z: clamp(gp.z + (Math.random()<0.5?-1:1)*rand(3,9),-62,62) };
           targetX = npc.wanderTarget.x; targetZ = npc.wanderTarget.z;
         }
         var b2 = npc.gas.state;
@@ -5719,13 +5844,15 @@ var Game = {
         if (npc.gas.state !== b2) this.onGasStateChange(npc, b2, npc.gas.state);
       } else if (npc.gas.state === 'exposed' || npc.gas.state === 'smile') {
         speed = 0.15; // confused shuffle, not frozen in place
-        if (!npc.wanderTarget || Math.random() < dt * 0.2) npc.wanderTarget = { x: gp.x + rand(-2, 2), z: gp.z + rand(-2, 2) };
+        if (!npc.wanderTarget || Math.hypot(npc.wanderTarget.x-gp.x,npc.wanderTarget.z-gp.z)<0.35 || Math.random() < dt * 0.2) npc.wanderTarget = { x: clamp(gp.x + rand(-2, 2),-10,10), z: clamp(gp.z + (Math.random()<0.5?-1:1)*rand(1,3),-62,62) };
         targetX = npc.wanderTarget.x; targetZ = npc.wanderTarget.z;
         var b3 = npc.gas.state;
         JOKER_LOGIC.gasStep(npc.gas, dt, 0);
         if (npc.gas.state !== b3) this.onGasStateChange(npc, b3, npc.gas.state);
       } else if (npc.gas.state === 'aftermath') {
         speed = 0.7; // slow, distressed shuffle toward a waypoint
+        if (Math.hypot(npc.waypoint.x-gp.x,npc.waypoint.z-gp.z)<0.5)
+          npc.waypoint = { x: rand(-9,9), z: clamp(gp.z+(Math.random()<0.5?-1:1)*rand(8,20),-60,60) };
         targetX = npc.waypoint.x; targetZ = npc.waypoint.z;
         var b4 = npc.gas.state;
         JOKER_LOGIC.gasStep(npc.gas, dt, 0);
@@ -5759,8 +5886,8 @@ var Game = {
       if (npc.begging) speed = 0; // kneeling, hands up
       if (npc.crawling) speed = Math.min(speed, 0.55); // leg gone: drags, cannot run
       if (npc.broken && (npc.broken.legL || npc.broken.legR)) speed *= 0.55; // broken-leg limp
-      if ((npc.soak || 0) > 0.3 && npc.hp < 50) speed *= 0.7; // blood-loss weakening
-      else if (npc.knockedT > 0) speed = 0; // knocked flat
+      if (npc.knockedT > 0 || npc.knockedOutT > 0) speed = 0; // knocked flat
+      else if ((npc.soak || 0) > 0.3 && npc.hp < 50) speed *= 0.7; // blood-loss weakening
       else if ((npc.soak || 0) > 0.25 || npc.hp < 50) speed *= 0.7; // wounded stagger
       if (speed > 0 && targetX !== null) {
         var dx = targetX - gp.x, dz = targetZ - gp.z;
@@ -5842,10 +5969,24 @@ var Game = {
 
   // Frenzy target: nearest living NPC, sane ones preferred (logic core).
   frenzyTargetIndex: function (npc) {
+    // npc.id is a lifetime sequence (respawns exceed array length); it is
+    // NOT an array index. Cache the victim object and retarget at 4 Hz,
+    // staggered by id, instead of allocating a map for every frenzy NPC
+    // every frame. Validate the cached victim after death/removal.
+    var now = performance.now();
+    if (npc._frenzyVictim && npc._frenzyVictim.alive &&
+        this.npcs.indexOf(npc._frenzyVictim) >= 0 && now < (npc._frenzyRetargetAt || 0)) {
+      return this.npcs.indexOf(npc._frenzyVictim);
+    }
+    var selfIdx = this.npcs.indexOf(npc);
+    if (selfIdx < 0) { npc._frenzyVictim = null; return -1; }
     var arr = this.npcs.map(function (o) {
       return { x: o.group.position.x, z: o.group.position.z, gasState: o.gas.state, alive: o.alive };
     });
-    return JOKER_LOGIC.pickFrenzyTarget(npc.id, arr);
+    var ti = JOKER_LOGIC.pickFrenzyTarget(selfIdx, arr);
+    npc._frenzyVictim = ti >= 0 ? this.npcs[ti] : null;
+    npc._frenzyRetargetAt = now + 220 + (Math.abs(npc.id || 0) % 5) * 35;
+    return ti;
   },
   // Nearest living frenzy NPC within maxDist metres of a point (or null).
   nearestFrenzy: function (pos, maxDist) {
@@ -6109,6 +6250,17 @@ window.JOKER = {
       return npc.gas.state;
     },
     npcCount: function () { return Game.npcs.length; },
+    resizeState: function () { return Scene3D.resize(); },
+    recoverAudio: function () { return LaughAudio.recoverAudio(); },
+    bodyBounds: function (idx, kind) {
+      var ref = (kind === 'police' ? Game.police : Game.npcs)[idx];
+      if (!ref) return null;
+      ref.group.updateMatrixWorld(true);
+      var box = new THREE.Box3().setFromObject(ref.group);
+      return { minY: +box.min.y.toFixed(3), maxY: +box.max.y.toFixed(3),
+        y: +ref.group.position.y.toFixed(3), fallT: ref.fallT,
+        ragdollSleeping: ref.ragdoll ? !!ref.ragdoll.sleeping : null };
+    },
     killAllNpcs: function () {
       Game.npcs.slice().forEach(function (n) { if (n.alive) Game.killNpc(n, null); });
       return true;
