@@ -37,6 +37,16 @@
     justify-content: center; background: radial-gradient(ellipse at 50% 30%, #0a2027 0%, #03080a 55%, #000 100%); }
   #title-screen::before { content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 2px, transparent 2px 4px); opacity: .5; }
+  #title-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(150,10,18,.85) 0 6px, transparent 7px),
+      radial-gradient(circle at 12% 20%, rgba(120,6,12,.7) 0 3px, transparent 4px),
+      radial-gradient(circle at 92% 9%, rgba(150,10,18,.8) 0 8px, transparent 9px),
+      radial-gradient(circle at 87% 18%, rgba(120,6,12,.65) 0 3px, transparent 4px),
+      radial-gradient(circle at 95% 78%, rgba(140,8,15,.75) 0 7px, transparent 8px),
+      radial-gradient(circle at 5% 85%, rgba(140,8,15,.7) 0 5px, transparent 6px),
+      radial-gradient(circle at 18% 92%, rgba(110,5,10,.6) 0 3px, transparent 4px),
+      radial-gradient(circle at 80% 90%, rgba(110,5,10,.6) 0 4px, transparent 5px); }
   .title-kicker { color: #c9a24b; letter-spacing: 6px; font-size: 12px; margin-bottom: 6px; }
   #game-title { font-size: clamp(34px, 8vw, 64px); font-weight: 900; letter-spacing: 4px; margin: 0; text-align: center;
     color: #f2ede0; text-shadow: 0 0 24px rgba(224, 82, 96, .5), 0 4px 0 #0a2e33, 0 8px 30px #000; line-height: 1.05; }
@@ -123,7 +133,7 @@
   #btn-jump { right: 20px; bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px)); width: 62px; height: 62px; }
   #btn-crouch { right: 122px; bottom: max(128px, calc(env(safe-area-inset-bottom) + 116px)); width: 56px; height: 56px; }
   #btn-reload { right: 190px; bottom: max(128px, calc(env(safe-area-inset-bottom) + 116px)); width: 48px; height: 48px; font-size: 11px; }
-  #btn-pause-touch { right: 14px; top: max(64px, calc(env(safe-area-inset-top) + 54px)); width: 44px; height: 44px; font-size: 16px; }
+  #btn-pause-touch { right: max(16px, env(safe-area-inset-right)); top: max(104px, calc(env(safe-area-inset-top) + 94px)); width: 44px; height: 44px; font-size: 16px; }
   #look-area { position: absolute; right: 0; top: 0; width: 55%; height: 100%; pointer-events: auto; }
   #pickup-prompt { position: absolute; left: 50%; bottom: 24%; transform: translateX(-50%); font-size: 14px; color: #d8f0b0;
     text-shadow: 0 1px 3px #000; background: rgba(20, 50, 10, .65); padding: 7px 12px; border-radius: 4px;
@@ -169,16 +179,18 @@
     #hero-card { transform: scale(.72); margin: -14px 0 -18px; }
     .menu-btn { width: min(46vw, 280px); padding: 9px 10px; margin: 4px auto; font-size: 15px; }
     #title-footer { position: static; margin-top: 10px; }
-    #hud-top-left { width: min(30vw, 230px); left: max(30px, calc(env(safe-area-inset-left) + 18px)); top: max(18px, calc(env(safe-area-inset-top) + 8px)); }
-    #hud-top-right { right: max(30px, calc(env(safe-area-inset-right) + 18px)); top: max(18px, calc(env(safe-area-inset-top) + 8px)); }
-    #objective-line { top: 10px; }
+    #hud-top-left { width: min(28vw, 220px); left: max(44px, calc(env(safe-area-inset-left) + 24px)); top: max(20px, calc(env(safe-area-inset-top) + 10px)); }
+    #hud-top-right { right: max(44px, calc(env(safe-area-inset-right) + 24px)); top: max(20px, calc(env(safe-area-inset-top) + 10px)); }
+    #btn-pause-touch { right: max(44px, calc(env(safe-area-inset-right) + 24px)); top: max(104px, calc(env(safe-area-inset-top) + 94px)); }
+    #weapon-slot { left: max(44px, calc(env(safe-area-inset-left) + 24px)); }
+    #objective-line { top: max(20px, calc(env(safe-area-inset-top) + 10px)); max-width: 44vw; }
     #joystick { left: max(34px, calc(env(safe-area-inset-left) + 22px)); bottom: max(18px, env(safe-area-inset-bottom)); }
-    #btn-attack { right: max(30px, calc(env(safe-area-inset-right) + 18px)); bottom: max(74px, calc(env(safe-area-inset-bottom) + 62px)); width: 84px; height: 84px; }
+    #btn-attack { right: max(44px, calc(env(safe-area-inset-right) + 24px)); bottom: max(74px, calc(env(safe-area-inset-bottom) + 62px)); width: 84px; height: 84px; }
     #btn-gas { right: max(132px, calc(env(safe-area-inset-right) + 120px)); bottom: max(88px, calc(env(safe-area-inset-bottom) + 76px)); width: 60px; height: 60px; }
-    #btn-jump { right: max(38px, calc(env(safe-area-inset-right) + 26px)); bottom: max(12px, env(safe-area-inset-bottom)); width: 56px; height: 56px; }
+    #btn-jump { right: max(52px, calc(env(safe-area-inset-right) + 32px)); bottom: max(12px, env(safe-area-inset-bottom)); width: 56px; height: 56px; }
     #btn-crouch { right: max(196px, calc(env(safe-area-inset-right) + 184px)); bottom: max(20px, env(safe-area-inset-bottom)); }
     #btn-reload { right: max(262px, calc(env(safe-area-inset-right) + 250px)); bottom: max(20px, env(safe-area-inset-bottom)); }
-    #hold-hint { bottom: auto; top: 64px; right: max(12px, env(safe-area-inset-right)); }
+    #weapon-hint { bottom: max(166px, calc(env(safe-area-inset-bottom) + 154px)); right: max(44px, calc(env(safe-area-inset-right) + 24px)); }
     .panel-card { max-height: 92vh; overflow-y: auto; }
   }
   #beg-subtitle { position: fixed; left: 50%; bottom: max(120px, calc(env(safe-area-inset-bottom) + 108px));
@@ -212,10 +224,6 @@
   <button class="menu-btn" id="btn-continue" type="button" data-i18n="continue">继续游戏</button>
   <button class="menu-btn" id="btn-settings" type="button" data-i18n="settings">设置</button>
   <button class="menu-btn" id="btn-about" type="button" data-i18n="about">关于</button>
-  <div id="title-footer">
-    <div id="title-note" data-i18n="privateNote">原创作品 · VARELON STUDIOS</div>
-    <div id="title-version" data-i18n="titleVersion">LAUGHING CITY · 第一阶段 v0.2.0 · VARELON STUDIOS</div>
-  </div>
 </div>
 
 <!-- HUD -->
@@ -732,7 +740,7 @@ var JOKER_LOGIC = (function () {
   function wantedGainForKill(isPolice) { return isPolice ? 2 : 1; }
   // Wanted decay: one star per WANTED_DECAY_QUIET_S seconds with no crime and
   // no officer close enough to see the player.
-  var WANTED_DECAY_QUIET_S = 12;
+  var WANTED_DECAY_QUIET_S = 8;
   var WANTED_DECAY_SIGHT_M = 18;
   // Police lose the player when every officer is farther than this for a while.
   var POLICE_LOSE_SIGHT_M = 30;
@@ -923,7 +931,7 @@ var I18N = {
     missionComplete: '任务完成！老城区在狂笑',
     missionRewardAmmo: '弹药已补充',
     missionRewardSaw: '电锯在垃圾箱旁等你',
-    ammoPickup: '弹药补充',
+    ammoPickup: '弹药补充', medkit: '医疗包 +30',
     policeGassed: '警察笑到失控了！', policeFrenzy: '警察发疯了！',
     newDay: '新的一天', dayWord: '白天', nightWord: '夜晚',
     weaponHint: '按住攻击 · Hold to attack',
@@ -970,7 +978,7 @@ var I18N = {
     missionComplete: 'MISSION COMPLETE! Old Town is laughing',
     missionRewardAmmo: 'Ammo restocked',
     missionRewardSaw: 'The chainsaw waits by the dumpster',
-    ammoPickup: 'Ammo topped up',
+    ammoPickup: 'Ammo topped up', medkit: 'Medkit +30',
     policeGassed: 'An officer is laughing out of control!', policeFrenzy: 'An officer has gone mad!',
     newDay: 'A new day', dayWord: 'Day', nightWord: 'Night',
     weaponHint: '按住攻击 · Hold to attack',
@@ -1025,7 +1033,9 @@ function applyLang() {
   updateWeaponLabel();
   updateObjective();
   var begSub = $('beg-subtitle');
-  if (begSub && !begSub.classList.contains('hidden')) begSub.textContent = t('begLine');
+  if (begSub) { begSub.textContent = t('begLine');
+    if (window.JOKER && Game.npcs && Game.npcs.some(function (n) { return n.alive && n.begging; }))
+      begSub.classList.remove('hidden'); }
 }
 
 /* ================= Save (local only, key joker.save.v1) ================= */
@@ -1779,9 +1789,9 @@ function drawHeroPortrait() {
   x.beginPath(); x.moveTo(W * 0.67, H * 0.66); x.lineTo(W * 0.70, H * 0.63); x.stroke();
   // blood splatter (comic-cover mood, original art)
   x.fillStyle = 'rgba(150,10,18,.85)';
-  [[0.12,0.18,5],[0.86,0.14,7],[0.78,0.38,4],[0.16,0.55,4],[0.9,0.62,5],[0.08,0.8,6],[0.72,0.86,4]].forEach(function (b) {
+  [[0.12,0.18,9],[0.86,0.14,12],[0.78,0.38,7],[0.16,0.55,8],[0.9,0.62,9],[0.08,0.8,10],[0.72,0.86,7],[0.3,0.1,6],[0.62,0.9,8],[0.05,0.35,7],[0.95,0.85,6]].forEach(function (b) {
     x.beginPath(); x.arc(W * b[0], H * b[1], b[2], 0, Math.PI * 2); x.fill(); });
-  x.strokeStyle = 'rgba(140,10,20,.9)'; x.lineWidth = 3;
+  x.strokeStyle = 'rgba(140,10,20,.95)'; x.lineWidth = 5;
   x.beginPath(); x.moveTo(W * 0.44, H * 0.72); x.lineTo(W * 0.44, H * 0.79); x.stroke();
   x.beginPath(); x.moveTo(W * 0.57, H * 0.72); x.lineTo(W * 0.57, H * 0.78); x.stroke();
   // deep teal collar + gold tie
@@ -2217,60 +2227,97 @@ var Scene3D = {
   buildViewmodel: function () {
     var vm = new THREE.Group();
     var teal = new THREE.MeshStandardMaterial({ color: 0x0f4c4c, roughness: 0.75 }); // deep teal suit (rebrand)
-    var glove = new THREE.MeshStandardMaterial({ color: 0x5b2a86, roughness: 0.55 }); // PURPLE glove (19:02)
+    var glove = new THREE.MeshStandardMaterial({ color: 0x6d34a8, roughness: 0.5 }); // PURPLE glove (19:02)
     var gloveDark = new THREE.MeshStandardMaterial({ color: 0x3d1a5e, roughness: 0.65 });
     // Detailed gloved hand: palm/back, knuckles, 4 segmented bent fingers,
     // thumb, cuff + seam rings. Grip pose: fingers curled around handle.
     function makeGloveHand(mirror) {
+      // Hand built AROUND the local Y axis: origin = centre of the handle.
+      // Palm mass sits against +x side of the grip, four segmented fingers
+      // arc right around the handle (knuckle -> front -> fingertip tucking
+      // behind), thumb crosses the front diagonally, wrist/cuff exit below.
+      // Placed exactly ON each weapon grip by setWeaponViewmodel.
       var hand = new THREE.Group();
-      var palm = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.035, 0.10), glove);
-      hand.add(palm);
-      var back = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 0.07), glove);
-      back.position.set(0, 0.025, 0.01); hand.add(back);
-      for (var f = 0; f < 4; f++) {
-        var fx = -0.033 + f * 0.022;
-        var knuckle = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 6), gloveDark);
-        knuckle.position.set(fx, 0.02, -0.05); hand.add(knuckle);
-        var seg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.011, 0.045, 7), glove);
-        seg1.position.set(fx, -0.012, -0.062); seg1.rotation.x = 1.15; hand.add(seg1);
-        var seg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.010, 0.038, 7), glove);
-        seg2.position.set(fx, -0.038, -0.045); seg2.rotation.x = 2.2; hand.add(seg2);
-        var tip = new THREE.Mesh(new THREE.SphereGeometry(0.010, 7, 5), gloveDark);
-        tip.position.set(fx, -0.042, -0.025); hand.add(tip);
-        var seam = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0022, 5, 10), gloveDark);
-        seam.position.set(fx, -0.02, -0.058); seam.rotation.x = 1.15; hand.add(seam);
+      hand.userData.mirror = mirror;
+      var gloveLight = new THREE.MeshStandardMaterial({ color: 0x7b3fbf, roughness: 0.48 });
+      function P(x, y, z) { return new THREE.Vector3(mirror * x, y, z); }
+      function tube(a, b, r, mat, r2) {
+        var d = b.clone().sub(a); var len = d.length();
+        var m = new THREE.Mesh(new THREE.CylinderGeometry(r2 === undefined ? r * 0.92 : r2, r, len, 10), mat || glove);
+        m.position.copy(a).add(b).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+        hand.add(m); return m;
       }
-      var thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.013, 0.055, 7), glove);
-      thumb.position.set(mirror * 0.05, -0.01, -0.03);
-      thumb.rotation.z = mirror * 0.8; thumb.rotation.x = 0.7; hand.add(thumb);
-      var thumbTip = new THREE.Mesh(new THREE.SphereGeometry(0.012, 7, 5), gloveDark);
-      thumbTip.position.set(mirror * 0.062, -0.032, -0.045); hand.add(thumbTip);
-      var cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.045, 12), gloveDark);
-      cuff.rotation.x = Math.PI / 2 - 0.35; cuff.position.set(0, 0.01, 0.075); hand.add(cuff);
-      var cuffTrim = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.005, 6, 16),
-        new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.4, metalness: 0.7 }));
-      cuffTrim.position.set(0, 0.018, 0.095); cuffTrim.rotation.x = 0.35; hand.add(cuffTrim);
+      function ball(pt, r, mat, sx, sy, sz) {
+        var m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat || glove);
+        m.position.copy(pt); m.scale.set(sx || 1, sy || 1, sz || 1); hand.add(m); return m;
+      }
+      // palm + back of hand pressed against the grip
+      ball(P(0.036, 0.000, -0.004), 0.050, glove, 0.62, 1.28, 0.98);
+      ball(P(0.047, 0.014, -0.012), 0.044, gloveLight, 0.55, 1.18, 0.92);
+      ball(P(0.030, -0.052, 0.006), 0.034, glove, 0.8, 0.9, 0.95); // heel of palm
+      // stitched seams on back of glove
+      for (var si = -1; si <= 1; si++) {
+        var stitch = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.07, 0.003), gloveDark);
+        stitch.position.copy(P(0.072, 0.012, -0.012 + si * 0.02)); hand.add(stitch);
+      }
+      // four fingers wrapping the handle: arc in XZ plane, +z = camera side
+      var R = 0.034;
+      var arc = [18, 72, 126, 178, 218]; // knuckle -> front -> side -> tuck behind
+      for (var f = 0; f < 4; f++) {
+        var fy = 0.037 - f * 0.0245;
+        var endA = f === 3 ? 192 : 218; // pinky shorter
+        var pts = [];
+        for (var ai = 0; ai < arc.length; ai++) {
+          var a = Math.min(arc[ai], endA) * Math.PI / 180;
+          pts.push(P(R * Math.cos(a), fy - ai * 0.0016, R * Math.sin(a)));
+        }
+        ball(pts[0], 0.0145, gloveLight); // knuckle
+        for (var j = 0; j < pts.length - 1; j++) {
+          tube(pts[j], pts[j + 1], 0.0128 - j * 0.0011, j === 1 ? gloveLight : glove);
+          if (j < pts.length - 2) ball(pts[j + 1], 0.0122 - j * 0.001, gloveDark); // joint
+        }
+        ball(pts[pts.length - 1], 0.0105, gloveDark); // fingertip
+      }
+      // thumb: base at palm heel, crossing front of fingers diagonally
+      tube(P(0.042, -0.052, 0.014), P(0.020, -0.030, 0.044), 0.014, gloveLight);
+      tube(P(0.020, -0.030, 0.044), P(-0.010, -0.004, 0.046), 0.012, glove);
+      ball(P(0.020, -0.030, 0.044), 0.013, gloveDark);
+      ball(P(-0.014, 0.000, 0.045), 0.011, gloveDark); // thumb tip
+      // wrist + cuff exiting below the fist
+      tube(P(0.028, -0.048, -0.002), P(0.052, -0.098, 0.016), 0.033, glove, 0.030);
+      tube(P(0.052, -0.098, 0.016), P(0.066, -0.132, 0.028), 0.034, gloveDark, 0.037);
       return hand;
+    }
+    // Forearm sleeve in viewmodel space, two segments so it truly connects:
+    // seg1 starts INSIDE the purple cuff and continues along the cuff axis
+    // (radius wider than the cuff, so the cuff end is swallowed, no gap),
+    // seg2 bends from inside seg1 to the off-screen corner.
+    function makeForearm(rTop, rBottom) {
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, 1, 12), teal);
+      m.visible = false; return m;
+    }
+    function aimTube(mesh, a, b) {
+      var d = b.clone().sub(a); var len = d.length();
+      mesh.scale.set(1, len, 1);
+      mesh.position.copy(a).add(b).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+      mesh.visible = true;
     }
     var crimsonMetal = new THREE.MeshStandardMaterial({ color: 0x8e1f2f, roughness: 0.35, metalness: 0.6 }); // crimson (matches hair)
     var brass = new THREE.MeshStandardMaterial({ color: 0xb08d3e, roughness: 0.35, metalness: 0.8 });
-    // right arm (gas hand)
-    var armR = new THREE.Group();
-    var sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.42, 10), teal);
-    sleeveR.rotation.x = 0.9; sleeveR.position.set(0, -0.05, 0); armR.add(sleeveR);
-    var handR = makeGloveHand(1);
-    handR.position.set(0, -0.20, 0.10); handR.rotation.x = 0.35; armR.add(handR);
-    armR.position.set(0.15, -0.30, -0.55); vm.add(armR);
-    // left arm
-    var armL = new THREE.Group();
-    var sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.42, 10), teal);
-    sleeveL.rotation.x = 0.9; sleeveL.position.set(0, -0.05, 0); armL.add(sleeveL);
-    var handL = makeGloveHand(-1);
-    handL.position.set(0, -0.20, 0.10); handL.rotation.x = 0.35; armL.add(handL);
-    armL.position.set(-0.15, -0.31, -0.55); vm.add(armL);
+    // hands: placed exactly on each weapon grip by setWeaponViewmodel
+    var armR = new THREE.Group(); vm.add(armR);
+    var handR = makeGloveHand(1); armR.add(handR);
+    var armL = new THREE.Group(); vm.add(armL);
+    var handL = makeGloveHand(-1); armL.add(handL);
+    var forearmR = makeForearm(0.048, 0.043); vm.add(forearmR);
+    var forearmR2 = makeForearm(0.068, 0.047); vm.add(forearmR2);
+    var forearmL = makeForearm(0.048, 0.043); vm.add(forearmL);
+    var forearmL2 = makeForearm(0.052, 0.042); vm.add(forearmL2);
     // gas device: crimson canister + brass nozzle, held in right hand
     var device = new THREE.Group();
-    var tank = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 12), crimsonMetal);
+    var tank = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.22, 12), crimsonMetal);
     tank.rotation.x = 0.5; device.add(tank);
     var nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.03, 0.14, 8), brass);
     nozzle.rotation.x = Math.PI / 2 - 0.5; nozzle.position.set(0, 0.10, 0.12); device.add(nozzle);
@@ -2284,28 +2331,34 @@ var Scene3D = {
     devTrigger.position.set(0, -0.02, 0.09); devTrigger.rotation.x = 0.4; device.add(devTrigger);
     var valve = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 10), brass);
     valve.position.set(0, 0.13, -0.02); device.add(valve);
-    device.position.set(0.15, -0.20, -0.45); vm.add(device);
+    device.position.set(0.10, -0.20, -0.45); vm.add(device);
     // stub weapon meshes (BUILDER2: real weapons replace/extend these)
     var knife = new THREE.Group();
-    var blade = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.16, 0.045),
-      new THREE.MeshStandardMaterial({ color: 0xc8ccd4, roughness: 0.2, metalness: 0.9 }));
-    blade.position.y = 0.1; knife.add(blade);
-    var grip = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.09, 0.05),
-      new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 }));
-    knife.add(grip);
-    var guard = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.015, 0.06), brass);
-    guard.position.y = 0.05; knife.add(guard);
-    var edge = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.15, 0.012),
-      new THREE.MeshStandardMaterial({ color: 0xe8ecf2, roughness: 0.1, metalness: 1 }));
-    edge.position.set(0, 0.1, -0.028); knife.add(edge);
-    var tipK = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.06, 4),
-      blade.material); tipK.position.y = 0.21; tipK.scale.z = 0.4; knife.add(tipK);
-    knife.position.set(0.15, -0.20, -0.45); knife.visible = false; vm.add(knife);
+    var bladeMat = new THREE.MeshStandardMaterial({ color: 0xd6dbe4, roughness: 0.18, metalness: 0.9, emissive: 0x2a2e36 });
+    var blade = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.135, 0.007), bladeMat);
+    blade.position.y = 0.128; knife.add(blade);
+    var edge = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.13, 0.009),
+      new THREE.MeshStandardMaterial({ color: 0xf2f5fa, roughness: 0.1, metalness: 1, emissive: 0x3a3f48 }));
+    edge.position.set(-0.019, 0.128, 0); knife.add(edge);
+    var tipK = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.055, 4), bladeMat);
+    tipK.position.y = 0.222; tipK.scale.z = 0.22; tipK.rotation.y = Math.PI / 4; knife.add(tipK);
+    var guard = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.016, 0.03), brass);
+    guard.position.y = 0.056; knife.add(guard);
+    var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.023, 0.115, 12),
+      new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.85 }));
+    grip.position.y = -0.004; knife.add(grip);
+    for (var gri = 0; gri < 3; gri++) {
+      var gripRing = new THREE.Mesh(new THREE.TorusGeometry(0.0225, 0.003, 6, 14), brass);
+      gripRing.rotation.x = Math.PI / 2; gripRing.position.y = -0.038 + gri * 0.034; knife.add(gripRing);
+    }
+    var pommel = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), brass);
+    pommel.position.y = -0.068; knife.add(pommel);
+    knife.position.set(0.10, -0.20, -0.45); knife.rotation.y = -0.32; knife.visible = false; vm.add(knife);
     var gun = new THREE.Group();
     var gbody = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.22),
-      new THREE.MeshStandardMaterial({ color: 0x222226, roughness: 0.3, metalness: 0.8 }));
+      new THREE.MeshStandardMaterial({ color: 0x3d3d46, roughness: 0.35, metalness: 0.8, emissive: 0x0c0c10 }));
     gun.add(gbody);
-    var ggrip = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.11, 0.06),
+    var ggrip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.055),
       new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.8 }));
     ggrip.position.set(0, -0.08, 0.06); ggrip.rotation.x = 0.25; gun.add(ggrip);
     var sightF = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.025, 0.01), gbody.material);
@@ -2316,7 +2369,7 @@ var Scene3D = {
     trigger.position.set(0, -0.05, 0.01); trigger.rotation.z = Math.PI; gun.add(trigger);
     var muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.05, 10), gbody.material);
     muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, 0.01, -0.13); gun.add(muzzle);
-    gun.position.set(0.15, -0.20, -0.45); gun.visible = false; vm.add(gun);
+    gun.position.set(0.10, -0.20, -0.45); gun.visible = false; vm.add(gun);
     var revolver = gun.clone(); revolver.visible = false;
     var cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.09, 10),
       new THREE.MeshStandardMaterial({ color: 0x444448, roughness: 0.3, metalness: 0.85 }));
@@ -2340,7 +2393,7 @@ var Scene3D = {
       var pumpRib = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.055, 0.012), pump.material);
       pumpRib.position.set(0, -0.03, -0.13 + pi * 0.035); shotgun.add(pumpRib);
     }
-    shotgun.position.set(0.15, -0.20, -0.45); shotgun.visible = false; vm.add(shotgun);
+    shotgun.position.set(0.10, -0.23, -0.58); shotgun.scale.set(0.85, 0.85, 0.85); shotgun.visible = false; vm.add(shotgun);
     // chainsaw: orange body + long guide bar + chain + handles (builder 2)
     var saw = new THREE.Group();
     var sawBody = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.24),
@@ -2366,7 +2419,7 @@ var Scene3D = {
     var exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.06, 8),
       new THREE.MeshStandardMaterial({ color: 0x333338, roughness: 0.4, metalness: 0.8 }));
     exhaust.position.set(0.09, 0.02, 0.05); exhaust.rotation.z = 1.2; saw.add(exhaust);
-    saw.position.set(0.15, -0.22, -0.45); saw.visible = false; vm.add(saw);
+    saw.position.set(0.10, -0.26, -0.62); saw.scale.set(0.78, 0.78, 0.78); saw.rotation.y = 0.12; saw.visible = false; vm.add(saw);
 
     // Muzzle flash: additive star sprite at the barrel, ~50 ms per shot,
     // scaled by weapon (shotgun biggest). No extra light (perf).
@@ -2384,8 +2437,9 @@ var Scene3D = {
     flash.visible = false;
     vm.add(flash);
     this.muzzleFlashSprite = flash;
-    this.viewmodelParts = { armR: armR, armL: armL, device: device, knife: knife, gun: gun, revolver: revolver, shotgun: shotgun, chainsaw: saw };
+    this.viewmodelParts = { armR: armR, armL: armL, handR: handR, handL: handL, forearmR: forearmR, forearmR2: forearmR2, forearmL: forearmL, forearmL2: forearmL2, aimTube: aimTube, device: device, knife: knife, gun: gun, revolver: revolver, shotgun: shotgun, chainsaw: saw };
     this.viewmodel = vm;
+    this.setWeaponViewmodel(0);
     this.camera.add(vm);
     this.scene.add(this.camera); // camera must be in scene for children to render
   },
@@ -2397,6 +2451,58 @@ var Scene3D = {
     p.revolver.visible = idx === 3;
     p.shotgun.visible = idx === 4;
     p.chainsaw.visible = idx === 5;
+    var V = function (x, y, z) { return new THREE.Vector3(x, y, z); };
+    // Right hand centred ON the grip of each weapon (weapons sit at
+    // 0.10,-0.20,-0.45); fingers wrap the handle axis, wrist below.
+    var grips = [
+      { pos: [0.10, -0.235, -0.45], rot: [0.5, -0.15, -0.08], s: 1.22 },   // gas tank
+      { pos: [0.10, -0.205, -0.45], rot: [-0.06, -0.32, -0.10], s: 0.95 },  // knife grip
+      // Guns: RIGHT hand — rotate -66 deg about grip axis so palm/back sits
+      // behind the backstrap (+z/right), fingers wrap the FRONT strap (-z),
+      // fingertips + thumb end on the left/trigger side. (Was mirrored:
+      // palm on the side, fingers wrapping the backstrap = reverse hand.)
+      { pos: [0.10, -0.248, -0.41], rot: [0.28, -0.95, -0.06], s: 1.05 }, // handgun grip
+      { pos: [0.10, -0.248, -0.41], rot: [0.28, -0.95, -0.06], s: 1.05 }, // revolver grip
+      { pos: [0.10, -0.26, -0.495], rot: [0.38, -0.12, -0.06], s: 1.05 },  // shotgun stock grip
+      { pos: [0.10, -0.27, -0.49], rot: null, s: 1.0 }                   // chainsaw rear grip (axis Z)
+    ];
+    var g = grips[idx];
+    p.handR.position.set(g.pos[0], g.pos[1], g.pos[2]);
+    p.handR.scale.set(g.s, g.s, g.s);
+    if (g.rot) { p.handR.quaternion.identity(); p.handR.rotation.set(g.rot[0], g.rot[1], g.rot[2]); }
+    else p.handR.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(1, 0, 0), V(0, 0, -1), V(0, 1, 0)));
+    // Point along a hand's cuff axis in viewmodel space: t=0 cuff start,
+    // t=1 cuff end, t>1 continues past the cuff along the same axis.
+    var cuffPt = function (hand, t) {
+      var m = hand.userData.mirror || 1;
+      return V(m * (0.052 + 0.014 * t), -0.098 - 0.034 * t, 0.016 + 0.012 * t)
+        .applyQuaternion(hand.quaternion).multiplyScalar(hand.scale.x).add(hand.position);
+    };
+    // Sleeve seg1: from inside the cuff (t=0.1) out along the cuff axis to
+    // t=2.4, swallowing the cuff end; seg2: from inside seg1 (t=1.9) to the
+    // screen corner. Overlap at both joints = no floating gap, any weapon.
+    var connectSleeve = function (hand, seg1, seg2, corner, t1, t2) {
+      p.aimTube(seg1, cuffPt(hand, 0.1), cuffPt(hand, t1 === undefined ? 2.4 : t1));
+      p.aimTube(seg2, cuffPt(hand, t2 === undefined ? 1.9 : t2), corner);
+    };
+    connectSleeve(p.handR, p.forearmR, p.forearmR2, V(0.58, -0.85, 0.12));
+    // Support (left) hand: gas device side, shotgun pump, chainsaw top handle
+    p.armL.visible = (idx === 0 || idx === 4 || idx === 5);
+    p.forearmL.visible = p.armL.visible;
+    p.forearmL2.visible = p.armL.visible;
+    if (idx === 0) {
+      p.handL.position.set(0.035, -0.27, -0.47); p.handL.scale.set(1.1, 1.1, 1.1);
+      p.handL.quaternion.identity(); p.handL.rotation.set(0.5, 0.35, 0.25);
+      connectSleeve(p.handL, p.forearmL, p.forearmL2, V(-0.55, -0.85, 0.12));
+    } else if (idx === 4) { // under the pump, fingers wrap barrel axis (Z), palm below
+      p.handL.position.set(0.10, -0.27, -0.648); p.handL.scale.set(1.05, 1.05, 1.05);
+      p.handL.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 1, 0), V(0, 0, -1), V(-1, 0, 0)));
+      connectSleeve(p.handL, p.forearmL, p.forearmL2, V(-0.55, -0.85, 0.12));
+    } else if (idx === 5) { // on top handle, palm above, fingers wrap axis (Z)
+      p.handL.position.set(0.10, -0.20, -0.60); p.handL.scale.set(1.0, 1.0, 1.0);
+      p.handL.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, -1, 0), V(0, 0, -1), V(1, 0, 0)));
+      connectSleeve(p.handL, p.forearmL, p.forearmL2, V(-0.58, -0.78, -0.28), 1.3, 1.05); // cuff axis points at camera: short seg1, corner kept in front
+    }
   },
   // recoil kick (guns) + melee swing (knife/chainsaw) + camera shake
   kick: 0, swingT: 0, shakeAmp: 0, shakeUntil: 0,
@@ -2431,7 +2537,8 @@ var Scene3D = {
     var vm = this.viewmodel; if (!vm) return;
     var bobY = Math.sin(time * 9) * 0.012 * moveAmount;
     var swayX = Math.sin(time * 1.4) * 0.006;
-    vm.position.set(swayX, bobY, 0);
+    vm.scale.set(0.55, 0.55, 0.55); // readable hand+weapon, not screen-filling
+    vm.position.set(-0.05 + swayX, -0.02 + bobY, -0.08);
     vm.rotation.z = Math.sin(time * 1.1) * 0.008 + Math.sin(time * 9) * 0.01 * moveAmount;
     if (this.muzzleFlashSprite && this.muzzleFlashSprite.visible &&
         performance.now() >= this.flashUntil) this.muzzleFlashSprite.visible = false;
@@ -2840,6 +2947,12 @@ var WeaponPickups = {
       pump.position.set(0, -0.04, -0.08); g.add(pump);
       var stock = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.09, 0.2), wood);
       stock.position.set(0, -0.03, 0.18); g.add(stock);
+    } else if (id === 6) { // medkit: white box, red cross
+      var box = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.32),
+        new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.6 })); g.add(box);
+      var crossM = new THREE.MeshStandardMaterial({ color: 0xc01818, roughness: 0.5 });
+      var cv = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.26), crossM); cv.position.y = 0.09; g.add(cv);
+      var ch = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.03, 0.09), crossM); ch.position.y = 0.09; g.add(ch);
     } else { // chainsaw (5)
       var sbody = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.24),
         new THREE.MeshStandardMaterial({ color: 0xc8541e, roughness: 0.5, metalness: 0.2 }));
@@ -2858,9 +2971,9 @@ var WeaponPickups = {
     // Only the three GUN pickups remain (ammo sources); the chainsaw pickup
     // was removed — all six weapons are owned from the start now.
     skipIds = skipIds || [];
-    var spots = [[2, 6, 42], [3, -8, -20], [4, 7, -52]];
+    var spots = [[2, 6, 42], [3, -8, -20], [4, 7, -52], [6, -6, 20], [6, 8, -35]];
     for (var i = 0; i < spots.length; i++) {
-      if (skipIds.indexOf(spots[i][0]) === -1) this.addPickup(spots[i][0], spots[i][1], spots[i][2]);
+      if (spots[i][0] === 6 || skipIds.indexOf(spots[i][0]) === -1) this.addPickup(spots[i][0], spots[i][1], spots[i][2]);
     }
   },
   addPickup: function (id, x, z) {
@@ -3171,8 +3284,8 @@ var WoundFX = {
         ? victim[part] : victim.torso;
     if (!parent) parent = victim.group;
     if (!this._geoOuter) {
-      this._geoOuter = new THREE.CircleGeometry(0.12, 16);
-      this._geoInner = new THREE.CircleGeometry(0.048, 12);
+      this._geoOuter = new THREE.CircleGeometry(0.15, 16);
+      this._geoInner = new THREE.CircleGeometry(0.06, 12);
       this._geoStreak = new THREE.PlaneGeometry(0.055, 1);
       this._geoStreak.translate(0, -0.5, 0); // grows downward from the hole
     }
@@ -4042,8 +4155,13 @@ var Game = {
   // 'body') for the headshot bonus, and dist is the distance to the hit
   // point (shotgun falloff uses it).
   targetsInCone: function (range, halfAngleRad) {
-    var dir = new THREE.Vector3();
-    Scene3D.camera.getWorldDirection(dir);
+    // Aim from player yaw/pitch directly: camera rotation only syncs in
+    // updatePlayer, so a shot fired between frames used a stale direction
+    // and could land on the wrong body part (handgun arm-sever flake).
+    var dir = new THREE.Vector3(
+      -Math.sin(this.player.yaw) * Math.cos(this.player.pitch),
+      Math.sin(this.player.pitch),
+      -Math.cos(this.player.yaw) * Math.cos(this.player.pitch));
     var cosHalf = Math.cos(halfAngleRad);
     var out = [];
     var consider = function (list, kind) {
@@ -4074,7 +4192,7 @@ var Game = {
         for (var k = 0; k < pts.length; k++) {
           var q = pts[k];
           if (gone[q.part]) continue; // a shot-off limb cannot be hit again
-          var eye = Scene3D.camera.position;
+          var eye = this.player.pos;
           var dx = q.x - eye.x, dy = q.y - eye.y, dz = q.z - eye.z;
           var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
           if (d > range || d < 0.001) continue;
@@ -4086,7 +4204,7 @@ var Game = {
         // point onto the actual shot ray — the wound sits where the
         // crosshair/ray crosses the body, not at the nearest sample point.
         var rayT = bestD * bestDot;
-        var eye2 = Scene3D.camera.position;
+        var eye2 = this.player.pos;
         var exactPt = bestPt ? {
           x: eye2.x + dir.x * rayT,
           y: eye2.y + dir.y * rayT,
@@ -4195,7 +4313,7 @@ var Game = {
         }
       }
     }
-    if (gunHit && ref.hp > 0 && hitPart === 'head' && dmg >= 50 && !ref.crawling) {
+    if (gunHit && ref.hp > 0 && hitPart === 'head' && dmg >= 50) {
       ref.knockedOutT = 6; ref.knockedT = 6; // KNOCKOUT: down, twitch, wake
     }
     if (target.kind === 'npc') {
@@ -4480,7 +4598,7 @@ var Game = {
         if (!shouldMove) { w.stuckT = 0; continue; }
         if (!w.watchPos) { w.watchPos = { x: w.group.position.x, z: w.group.position.z }; w.stuckT = 0; }
         w.stuckT = (w.stuckT || 0) + dt;
-        if (w.stuckT >= 4) {
+        if (w.stuckT >= 2.5) {
           var movedW = Math.hypot(w.group.position.x - w.watchPos.x,
             w.group.position.z - w.watchPos.z);
           if (movedW < 0.25) {
@@ -4720,6 +4838,14 @@ var Game = {
   },
   pickupWeapon: function (pk) {
     var id = WeaponPickups.take(pk);
+    if (id === 6) { // medkit: +90 real HP (30 display), respawns in 60 s
+      this.state.health = Math.min(HP_MAX, this.state.health + 90);
+      toast(t('medkit'));
+      this.updateHUD();
+      var mx = pk.x, mz = pk.z;
+      setTimeout(function () { WeaponPickups.addPickup(6, mx, mz); }, 60000);
+      return;
+    }
     var def = JOKER_LOGIC.playerWeaponById(id);
     // All six weapons are owned from the start (2026-12-11) — a street
     // pickup is now an AMMO source: +2 mags of reserve for that gun.
@@ -4743,7 +4869,7 @@ var Game = {
       var dist = Math.hypot(pk.x - this.player.pos.x, pk.z - this.player.pos.z);
       if (el) {
         el.classList.remove('hidden');
-        var nm = $('pickup-name'); if (nm) nm.textContent = t(def.nameKey);
+        var nm = $('pickup-name'); if (nm) nm.textContent = pk.id === 6 ? t('medkit') : t(def.nameKey);
       }
       if (dist <= 1.6) this.pickupWeapon(pk);
     } else if (el) {
@@ -4758,7 +4884,14 @@ var Game = {
     this.updateWantedHUD();
     updateObjective();
     // a rise dispatches officers (updatePolice tops up to the target count)
-    if (this.wanted > prev) this.spawnNeeded = true;
+    if (this.wanted > prev) {
+      this.spawnNeeded = true; this.quietTime = 0; this.lastCrimeAtMs = performance.now();
+      // first officer dispatched immediately (far street end); rest top up
+      if (this.state && !this.state.paused && this.spawnPolice &&
+          this.police.filter(function (c) { return c.alive; }).length < JOKER_LOGIC.policeTargetCount(this.wanted)) {
+        this.spawnPolice();
+      }
+    }
     // HIGH WANTED / police confrontation: Evil Laugh, once per rise into >=4.
     if (this.wanted >= 4 && prev < 4 && this.state && !this.state.paused) {
       this.playHeroLaugh('evil', 'wanted');
@@ -4787,9 +4920,9 @@ var Game = {
     if (this.wanted > 0 && alive < target) {
       this.policeSpawnTimer -= dt;
       if (this.policeSpawnTimer <= 0) {
-        this.policeSpawnTimer = 4;
-        this.spawnPolice();
-        alive++;
+        this.policeSpawnTimer = this.spawnNeeded ? 1.5 : 4;
+        this.spawnPolice(); alive++;
+        if (this.spawnNeeded && alive < target) { this.spawnPolice(); alive++; }
       }
     } else if (alive >= target) {
       this.spawnNeeded = false;
@@ -4800,7 +4933,7 @@ var Game = {
       var cop = this.police[j];
       if (!cop.alive) continue;
       var gp = cop.group.position;
-      var dist = gp.distanceTo(pp);
+      var dist = Math.hypot(gp.x - pp.x, gp.z - pp.z); // horizontal: pp.y is eye height
       cop.attackCooldown = Math.max(0, cop.attackCooldown - dt);
       // Gas state machine advances by time here (dose is applied in
       // updateGas's exposure loop, same as NPCs).
@@ -5039,11 +5172,13 @@ var Game = {
   spawnPolice: function () {
     var id = this.policeIdSeq++;
     var cop = Police.make(id, Math.max(1, this.wanted));
-    // street edge near the player: ±30 m along the street, on a sidewalk
-    var z = clamp(this.player.pos.z + (Math.random() < 0.5 ? -30 : 30), -66, 66);
+    // spawn at the FAR street end (>= 40 m from the player, never beside
+    // them); they only know the REPORTED area (+-12 m), not the exact spot
+    var z = this.player.pos.z > 0 ? -66 : 66;
     var x = Math.random() < 0.5 ? -11.5 : 11.5;
     cop.group.position.set(x, 0, z);
-    cop.lastSeen = { x: this.player.pos.x, z: this.player.pos.z };
+    cop.lastSeen = { x: clamp(this.player.pos.x + rand(-12, 12), -12, 12),
+                     z: clamp(this.player.pos.z + rand(-12, 12), -66, 66) };
     this.police.push(cop);
     return cop;
   },
