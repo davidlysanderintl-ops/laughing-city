@@ -2503,10 +2503,10 @@ var Scene3D = {
     var handR = makeGloveHand(1); armR.add(handR);
     var armL = new THREE.Group(); vm.add(armL);
     var handL = makeGloveHand(-1); armL.add(handL);
-    var forearmR = makeForearm(0.048, 0.043); vm.add(forearmR);
-    var forearmR2 = makeForearm(0.068, 0.047); vm.add(forearmR2);
-    var forearmL = makeForearm(0.048, 0.043); vm.add(forearmL);
-    var forearmL2 = makeForearm(0.052, 0.042); vm.add(forearmL2);
+    var forearmR = makeForearm(0.034, 0.03); vm.add(forearmR);
+    var forearmR2 = makeForearm(0.042, 0.034); vm.add(forearmR2);
+    var forearmL = makeForearm(0.034, 0.03); vm.add(forearmL);
+    var forearmL2 = makeForearm(0.04, 0.032); vm.add(forearmL2);
     // gas device: crimson canister + brass nozzle, held in right hand
     var device = new THREE.Group();
     var tank = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.22, 12), crimsonMetal);
@@ -2650,7 +2650,7 @@ var Scene3D = {
     this.viewmodelParts = { armR: armR, armL: armL, handR: handR, handL: handL, forearmR: forearmR, forearmR2: forearmR2, forearmL: forearmL, forearmL2: forearmL2, aimTube: aimTube, device: device, knife: knife, gun: gun, revolver: revolver, shotgun: shotgun, chainsaw: saw, gatling: gatling, rocket: rocket, bat: bat };
     this.viewmodel = vm;
     this.setWeaponViewmodel(0);
-    var vmLight = new THREE.PointLight(0xffe2c0, 0.85, 4.5); vmLight.position.set(0, 0.15, -0.15); this.camera.add(vmLight);
+    var vmLight = new THREE.PointLight(0xffe2c0, 0.45, 4.5); vmLight.position.set(0, 0.15, -0.15); this.camera.add(vmLight);
     this.camera.add(vm);
     this.scene.add(this.camera); // camera must be in scene for children to render
   },
@@ -2836,7 +2836,7 @@ var NPC = {
     // Real 3D face: eyes, brows, mouth + teeth on the head sphere.
     var fs = this._faceShared();
     var faceGroup = new THREE.Group();
-    faceGroup.position.set(0, headY, 0); faceGroup.rotation.y = Math.PI; faceGroup.rotation.y = Math.PI; faceGroup.scale.setScalar(Math.max(1.05, height / 1.62));
+    faceGroup.position.set(0, headY, 0); faceGroup.rotation.y = 0; faceGroup.scale.setScalar(Math.max(1.05, height / 1.62));
     var eyeL = new THREE.Mesh(fs.geo.eyeWhite, fs.mat.eyeWhite);
     eyeL.position.set(-0.038, 0.047, 0.104); eyeL.scale.set(1.1, 1.1, 0.5);
     eyeL.visible = false; faceGroup.add(eyeL);
@@ -2846,14 +2846,14 @@ var NPC = {
     pupL.visible = false; faceGroup.add(pupL);
     var pupR = pupL.clone(); pupR.position.x = 0.038; pupR.visible = false; faceGroup.add(pupR);
     var browL = new THREE.Mesh(fs.geo.brow, fs.mat.brow);
-    browL.position.set(-0.038, 0.095, 0.108); browL.scale.set(0.9, 0.9, 1);
-    browL.visible = false; faceGroup.add(browL);
-    var browR = browL.clone(); browR.position.x = 0.038; browR.visible = false; faceGroup.add(browR);
+    browL.position.set(-0.038, 0.095, 0.095); browL.scale.set(0.9, 0.9, 1);
+    browL.visible = true; faceGroup.add(browL);
+    var browR = browL.clone(); browR.position.x = 0.038; browR.visible = true; faceGroup.add(browR);
     var mouth = new THREE.Mesh(fs.geo.mouth, fs.mat.mouth);
-    mouth.position.set(0, -0.04, 0.062); mouth.scale.set(0.85, 0.8, 0.45); mouth.scale.set(0.85, 0.8, 1);
+    mouth.position.set(0, -0.04, 0.05); mouth.scale.set(0.85, 0.8, 0.45); mouth.scale.set(0.85, 0.8, 1);
     faceGroup.add(mouth);
     var teeth = new THREE.Mesh(fs.geo.teeth, fs.mat.teeth);
-    teeth.position.set(0, -0.03, 0.078); teeth.scale.set(0.85, 0.35, 0.3); teeth.scale.set(0.85, 0.8, 1);
+    teeth.position.set(0, -0.03, 0.065); teeth.scale.set(0.85, 0.35, 0.3); teeth.scale.set(0.85, 0.8, 1);
     faceGroup.add(teeth);
     group.add(faceGroup);
     var faceParts = { eyeL: eyeL, eyeR: eyeR, pupL: pupL, pupR: pupR,
@@ -3077,7 +3077,7 @@ var Police = {
     // real 3D face (same shared geometry as NPCs)
     var fs = NPC._faceShared();
     var faceGroup = new THREE.Group();
-    faceGroup.position.set(0, headY, 0); faceGroup.rotation.y = Math.PI;
+    faceGroup.position.set(0, headY, 0); faceGroup.rotation.y = 0;
     var eyeL = new THREE.Mesh(fs.geo.eyeWhite, fs.mat.eyeWhite);
     eyeL.position.set(-0.038, 0.047, 0.104); eyeL.scale.set(1.1, 1.1, 0.5); eyeL.visible = false; faceGroup.add(eyeL);
     var eyeR = eyeL.clone(); eyeR.position.x = 0.038; eyeR.visible = false; faceGroup.add(eyeR);
@@ -3085,12 +3085,12 @@ var Police = {
     pupL.position.set(-0.038, 0.047, 0.114); pupL.scale.set(1.1, 1.1, 1); pupL.visible = false; faceGroup.add(pupL);
     var pupR = pupL.clone(); pupR.position.x = 0.038; pupR.visible = false; faceGroup.add(pupR);
     var browL = new THREE.Mesh(fs.geo.brow, fs.mat.brow);
-    browL.position.set(-0.038, 0.095, 0.108); browL.scale.set(0.9, 0.9, 1); browL.visible = false; faceGroup.add(browL);
-    var browR = browL.clone(); browR.position.x = 0.038; browR.visible = false; faceGroup.add(browR);
+    browL.position.set(-0.038, 0.095, 0.095); browL.scale.set(0.9, 0.9, 1); browL.visible = true; faceGroup.add(browL);
+    var browR = browL.clone(); browR.position.x = 0.038; browR.visible = true; faceGroup.add(browR);
     var mouth = new THREE.Mesh(fs.geo.mouth, fs.mat.mouth);
-    mouth.position.set(0, -0.04, 0.062); mouth.scale.set(0.85, 0.8, 0.45); mouth.scale.set(0.85, 0.8, 1); faceGroup.add(mouth);
+    mouth.position.set(0, -0.04, 0.05); mouth.scale.set(0.85, 0.8, 0.45); mouth.scale.set(0.85, 0.8, 1); faceGroup.add(mouth);
     var teeth = new THREE.Mesh(fs.geo.teeth, fs.mat.teeth);
-    teeth.position.set(0, -0.03, 0.078); teeth.scale.set(0.85, 0.35, 0.3); teeth.scale.set(0.85, 0.8, 1); faceGroup.add(teeth);
+    teeth.position.set(0, -0.03, 0.065); teeth.scale.set(0.85, 0.35, 0.3); teeth.scale.set(0.85, 0.8, 1); faceGroup.add(teeth);
     group.add(faceGroup);
     var faceParts = { eyeL: eyeL, eyeR: eyeR, pupL: pupL, pupR: pupR,
       browL: browL, browR: browR, mouth: mouth, teeth: teeth, browBaseY: 0.095 };
@@ -3277,7 +3277,7 @@ var BloodTex = {
       }
       x.closePath(); x.fill();
     }
-    var cols = ['rgba(105,10,12,0.97)', 'rgba(62,3,5,0.95)', 'rgba(38,1,3,0)'];
+    var cols = ['rgba(68,5,7,0.97)', 'rgba(40,2,4,0.95)', 'rgba(24,1,2,0)'];
     blob(128, 128, 92, cols);
     for (var i = 0; i < 26; i++) {
       var a = R() * Math.PI * 2, d = 55 + R() * 68;
@@ -3352,7 +3352,7 @@ var BloodFX = {
     this.col = new Float32Array(this.MAX * 3);
     geo.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
     this.points = new THREE.Points(geo, new THREE.PointsMaterial({
-      map: BloodTex.droplet(), vertexColors: true, size: 0.06,
+      map: BloodTex.droplet(), vertexColors: true, size: 0.04,
       transparent: true, opacity: 0.96, depthWrite: false, sizeAttenuation: true
     }));
     this.points.frustumCulled = false;
@@ -3368,7 +3368,7 @@ var BloodFX = {
       this.vel[i * 3 + 1] = rand(0.6, 3.2);
       this.vel[i * 3 + 2] = Math.sin(a) * sp + (dirZ || 0) * 1.5;
       this.life[i] = rand(0.6, 1.3);
-      var sh = rand(0.35, 0.75);
+      var sh = rand(0.16, 0.36);
       this.col[i * 3] = sh; this.col[i * 3 + 1] = sh * rand(0.08, 0.2); this.col[i * 3 + 2] = sh * rand(0.1, 0.22);
     }
   },
@@ -3383,7 +3383,7 @@ var BloodFX = {
     this.vel[i * 3 + 1] = rand(-0.4, -0.1);
     this.vel[i * 3 + 2] = rand(-0.05, 0.05);
     this.life[i] = rand(0.5, 1.0);
-    var sh2 = rand(0.35, 0.7);
+    var sh2 = rand(0.16, 0.32);
     this.col[i * 3] = sh2; this.col[i * 3 + 1] = sh2 * 0.12; this.col[i * 3 + 2] = sh2 * 0.15;
   },
   update: function (dt) {
@@ -3616,9 +3616,9 @@ var WoundFX = {
         ? victim[part] : victim.torso;
     if (!parent) parent = victim.group;
     if (!this._geoOuter) {
-      this._geoOuter = new THREE.PlaneGeometry(0.11, 0.11);
+      this._geoOuter = new THREE.PlaneGeometry(0.07, 0.07);
       this._geoInner = new THREE.CircleGeometry(0.013, 20);
-      this._geoStreak = new THREE.PlaneGeometry(0.075, 1);
+      this._geoStreak = new THREE.PlaneGeometry(0.05, 1);
       this._geoStreak.translate(0, -0.5, 0); // grows downward from the hole
     }
     var gp = victim.group.position;
@@ -3668,7 +3668,7 @@ var WoundFX = {
       w.age += dt;
       if (w.age >= this.LIFE_S + this.FADE_S) { this._remove(w); continue; }
       if (w.age < this.DRIP_S) {
-        w.streak.scale.y = Math.min(0.85, 0.02 + w.age * 0.12); w.streak.scale.x = 1.8;
+        w.streak.scale.y = Math.min(0.85, 0.02 + w.age * 0.12); w.streak.scale.x = 1.2;
         w.dripT -= dt;
         if (w.dripT <= 0) {
           w.dripT = 0.025;
@@ -7097,7 +7097,7 @@ var RemakeAssets = {
       var opts = { color: col, roughness: d.roughness, metalness: Math.min(d.metallic || 0, 0.35), transparent: false, opacity: 1, depthWrite: true, side: THREE.DoubleSide };
       if (name !== 'blood' && name !== 'glass' && name !== 'eyeDark') {
         opts.map = this.detailTex(name);
-        opts.bumpMap = opts.map; opts.bumpScale = name === 'hair' ? 0.15 : 0.06;
+        opts.bumpMap = opts.map; opts.bumpScale = name === 'hair' ? 0.08 : 0.02;
       }
       // Wet sheen on skin/flesh/blood: clearcoat-style gloss via envMap-less
       // physical material where available (liquid blood, moist skin).
