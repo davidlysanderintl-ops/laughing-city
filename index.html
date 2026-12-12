@@ -123,6 +123,7 @@
     background: rgba(0,0,0,.55); padding: 6px 10px; border-radius: 4px; border: 1px solid rgba(255, 200, 90, .45);
     white-space: nowrap; pointer-events: none; }
   /* Weapon button: TAP-TO-SWITCH only (cycles all six weapons). */
+  #btn-gas span, #btn-attack span { pointer-events: none; }
   #btn-gas { right: 24px; bottom: max(222px, calc(env(safe-area-inset-bottom) + 210px)); width: 64px; height: 64px;
     font-size: 14px; border-color: rgba(64, 200, 200, .7); color: #a0e8e0; }
   /* Attack button: BIG, prime thumb spot, press/hold uses the weapon. */
@@ -1984,7 +1985,7 @@ var Scene3D = {
   init: function () {
     var canvas = $('game-canvas');
     this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.resize();
     // Blender-remake quality pass: ACES filmic tone mapping + soft shadows
     // (quality setting 'low' still disables shadows/pixel ratio).
@@ -2010,7 +2011,7 @@ var Scene3D = {
     this.scene.add(this.ambientLight);
     this.moonLight = new THREE.DirectionalLight(0x8fa8d8, 0.55); this.moonLight.position.set(-30, 60, -20);
     this.moonLight.castShadow = true;
-    this.moonLight.shadow.mapSize.set(4096, 4096);
+    this.moonLight.shadow.mapSize.set(2048, 2048);
     this.moonLight.shadow.camera.left = -40; this.moonLight.shadow.camera.right = 40;
     this.moonLight.shadow.camera.top = 80; this.moonLight.shadow.camera.bottom = -80;
     this.moonLight.shadow.camera.far = 180; this.moonLight.shadow.bias = -0.0004;
@@ -2051,7 +2052,7 @@ var Scene3D = {
     var h = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 1);
     w = Math.max(1, w); h = Math.max(1, h);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-    this.renderer.setPixelRatio(Settings.data.quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 3));
+    this.renderer.setPixelRatio(Settings.data.quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h, false);
     var canvas = this.renderer.domElement;
     canvas.style.width = '100%'; canvas.style.height = '100%';
@@ -2067,7 +2068,7 @@ var Scene3D = {
       if (this.rain) this.rain.visible = false;
     } else {
       this.renderer.shadowMap.enabled = true;
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       if (this.rain) this.rain.visible = Settings.data.rain;
     }
     if (this.scene) this.scene.traverse(function (o) {
@@ -3338,7 +3339,7 @@ var BloodTex = {
 };
 
 var BloodFX = {
-  MAX: 2600, // quality-first pool (15:49: as bloody as iPhone 13 honestly allows)
+  MAX: 1400, // quality-first pool (15:49: as bloody as iPhone 13 honestly allows)
   points: null, pos: null, vel: null, life: null, alive: 0,
   init: function () {
     this.pos = new Float32Array(this.MAX * 3);
@@ -3414,7 +3415,7 @@ var BloodFX = {
    aftermath with a blood decal, then fades. Light for iPhone 13: 1 part mesh
    + 1 decal per separation, max 8 of each alive at once. */
 var GoreFX = {
-  MAX_PARTS: 60, MAX_DECALS: 220, PART_LIFE_S: 60, DECAL_LIFE_S: 300, FADE_S: 3, // persistent scene blood (remake)
+  MAX_PARTS: 40, MAX_DECALS: 120, PART_LIFE_S: 60, DECAL_LIFE_S: 300, FADE_S: 3, // persistent scene blood (remake)
   parts: [], decals: [],
   // victim: NPC or police object; type 'arm' | 'head'; kind 'npc' | 'police'.
   // Returns the type, or null when nothing separated (part already gone).
@@ -3688,7 +3689,7 @@ var WoundFX = {
 /* Blood trails + bloody footprints: wounded characters drip/smear as they
    move. Bounded pool of 70 small ground decals, oldest recycled, fade 60 s. */
 var TrailFX = {
-  MAX: 220, LIFE_S: 180, marks: [], _geo: null,
+  MAX: 120, LIFE_S: 120, marks: [], _geo: null,
   add: function (x, z, rotY, big) {
     if (!this._geo) this._geo = new THREE.PlaneGeometry(0.24, 0.24);
     var m = new THREE.Mesh(this._geo, new THREE.MeshStandardMaterial({
@@ -7001,7 +7002,7 @@ var RemakeAssets = {
   _texCache: {},
   detailTex: function (name) {
     if (this._texCache[name]) return this._texCache[name];
-    var S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
+    var S = 256, c = document.createElement('canvas'); c.width = c.height = S;
     var x = c.getContext('2d');
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, S, S);
     var i, px, py;
